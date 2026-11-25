@@ -181,7 +181,7 @@ def DecoderV3(encmsg: str, length, charRange, tot):
     return output
 
 # provider = "vwat is this i tell u how many times already. no personal device abcdefghijklmnopqrstuvwxyz"
-# message = "if this world was mine if it was up to me i wouldnt give this nobodies no sympathy ill give you everything"
+# message = "good morning"
 # bits = len(message.encode("utf-8")) * 8
 # print(bits)
 

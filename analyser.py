@@ -1,9 +1,12 @@
 import matplotlib.pyplot as plt
 import random, time, string
 
-from version2and3 import EncoderV3, DecoderV3, showDict, generateDictFromText
+# from version2and3 import EncoderV3, DecoderV3, showDict, generateDictFromText
+from version4 import EncoderV4, DecoderV4, showDict, generateOrder2DictFromText
 
-#THERE IS AN AUTOCLOSE AFTER 60 SECONDS
+import sys
+sys.set_int_max_str_digits(0) # FOR PROPER USAGE, IT IS BETTER TO HANDLE THE RESULT IN BATCHES SO AS 
+# TO AVOID DEALING WITH CONVERSION LIMITS
 
 lengthOfText = []
 bitsForString = []
@@ -16,26 +19,33 @@ charRange, total = {}, 0
 # ======= Letter Prob Predictor =======
 with open("wiki_Rubik's Cube.txt") as f:
     trainerText = f.read()
-    charRange, total = generateDictFromText(trainerText)
+    # charRange, total = generateDictFromText(trainerText)
+    charRange = generateOrder2DictFromText(trainerText)
 
-testWhole = list(trainerText)
-random.shuffle(testWhole)
-testWhole = "".join(testWhole)
+# testWhole = list(trainerText)
+# random.shuffle(testWhole)
+# testWhole = "".join(testWhole)
 
-for length in range(1,100,10):
+testWhole = trainerText
+
+# print(testWhole)
+
+for length in range(1000,20001,1000):
     testText = testWhole[:length]
 
     # ======= COMPRESSION =======
     startTime = time.perf_counter()
 
-    compressed = EncoderV3(testText, charRange, total)  # replace with your compress function
+    # compressed = EncoderV3(testText, charRange, total)  # replace with your compress function
+    compressed = EncoderV4(testText, charRange)
 
     timeForCompression.append(time.perf_counter() - startTime)
 
     # ======= DECODING =======
     startTime = time.perf_counter()
 
-    decoded = DecoderV3(compressed, length, charRange, total) # replace with your decode function
+    # decoded = DecoderV3(compressed, length, charRange, total) # replace with your decode function
+    decoded = DecoderV4(compressed, length, charRange)
 
     timeForDecoding.append(time.perf_counter() - startTime)
 
@@ -45,6 +55,13 @@ for length in range(1,100,10):
 
     # print()
     # assert decoded == testText #test if its lossless compression
+
+    # print(decoded)
+    # print()
+    if decoded != testText:
+        print("length is",length)
+        print(decoded)
+        break
 
     lengthOfText.append(length)
     bitsForString.append(length * 8)
